@@ -61,46 +61,36 @@ def 정제(행들, 설정):
     return 남김, 버림
 
 
+def 분류별_모으기(남김):
+    """분류마다 수치를 목록으로 모은다."""
+    값들 = {}
+    for 날짜, 분류, 값 in 남김:
+        if 분류 not in 값들:
+            값들[분류] = []
+        값들[분류].append(값)
+    return 값들
+
+
+def 표_출력(제목, 결과, 단위):
+    """분류별 결과를 큰 값부터 찍는다."""
+    print()
+    print("[%s]" % 제목)
+    for 분류 in sorted(결과, key=lambda k: -결과[k]):
+        print("  %-12s %10s %s" % (분류, format(결과[분류], ","), 단위))
+
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
+    값들 = 분류별_모으기(남김)
 
-    print()
-    print("[분류별 합계]")
-    합계 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 합계:
-            합계[분류] = 0
-        합계[분류] = 합계[분류] + 값
-    for 분류 in sorted(합계, key=lambda k: -합계[k]):
-        print("  %-12s %10s %s" % (분류, format(합계[분류], ","), 단위))
-
-    print()
-    print("[분류별 건수]")
-    건수 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 건수:
-            건수[분류] = 0
-        건수[분류] = 건수[분류] + 1
-    for 분류 in sorted(건수, key=lambda k: -건수[k]):
-        print("  %-12s %10s 건" % (분류, format(건수[분류], ",")))
-
-    print()
-    print("[분류별 최댓값]")
-    최대 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 최대:
-            최대[분류] = 값
-        if 값 > 최대[분류]:
-            최대[분류] = 값
-    for 분류 in sorted(최대, key=lambda k: -최대[k]):
-        print("  %-12s %10s %s" % (분류, format(최대[분류], ","), 단위))
+    표_출력("분류별 합계", {k: sum(v) for k, v in 값들.items()}, 단위)
+    표_출력("분류별 건수", {k: len(v) for k, v in 값들.items()}, "건")
+    표_출력("분류별 최댓값", {k: max(v) for k, v in 값들.items()}, 단위)
 
     print()
     if len(남김) > 0:
-        전체합 = 0
-        for 날짜, 분류, 값 in 남김:
-            전체합 = 전체합 + 값
+        전체합 = sum(값 for 날짜, 분류, 값 in 남김)
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
